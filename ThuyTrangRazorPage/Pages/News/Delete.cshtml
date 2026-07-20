@@ -1,0 +1,30 @@
+﻿@page
+@model ThuyTrangRazorPage.Pages.News.DeleteModel
+@{
+    Layout = null; // Tắt Layout để vừa vặn trong Pop-up
+}
+
+<div class="modal-header bg-danger text-white p-3">
+    <h5 class="modal-title mb-0"><i class="bi bi-trash-fill me-2"></i>Xác nhận xóa</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<div class="modal-body p-4 text-center">
+    <i class="bi bi-exclamation-triangle-fill text-danger mb-3" style="font-size: 3rem;"></i>
+    <h5 class="mb-3">Bạn có chắc chắn muốn xóa bài viết này?</h5>
+
+    <!-- Hiển thị tiêu đề bài viết để người dùng xác nhận tránh xóa nhầm -->
+    <p class="text-danger fw-bold border p-2 bg-light rounded">@Model.Article.NewsTitle</p>
+
+    <p class="text-muted mb-0">Hành động này không thể hoàn tác.</p>
+</div>
+
+<div class="modal-footer bg-light justify-content-center">
+    <form method="post" asp-page="/News/Delete">
+        <!-- Chứa ID bài viết để gửi về hàm OnPost -->
+        <input type="hidden" asp-for="Article.NewsArticleId" />
+
+        <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Hủy bỏ</button>
+        <button type="submit" class="btn btn-danger">Xác nhận Xóa</button>
+    </form>
+</div>

@@ -1,0 +1,260 @@
+﻿@page
+@model ThuyTrangRazorPage.Pages.News.IndexModel
+@{
+    ViewData["Title"] = "Tin tức";
+}
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold text-primary">Tin tức mới nhất</h1>
+        @if (Model.CurrentAccount?.AccountRole == 1)
+        {
+            <a asp-page="./Create" class="btn btn-success rounded-pill px-4 shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Đăng tin mới
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 mb-5 bg-light">
+        <div class="card-body p-4">
+            <form method="get" id="filterForm">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold text-secondary">Tìm kiếm bài viết</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                            <input type="text" asp-for="SearchQuery" class="form-control border-start-0" placeholder="Nhập tiêu đề hoặc tóm tắt...">
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-secondary">Lọc danh mục</label>
+                        <div class="dropdown">
+                            <button class="btn btn-white border w-100 text-start dropdown-toggle d-flex justify-content-between align-items-center"
+                                    type="button" id="categoryDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span>
+                                    @(Model.CategoryId.HasValue ? "Đã chọn danh mục" : "-- Tất cả danh mục --")
+                                </span>
+                            </button>
+
+                            <input type="hidden" asp-for="CategoryId" id="selectedCategoryId" />
+
+                            @* TagHelper đệ quy của bạn *@
+                            <category-menu categories="@Model.CategoryTree"></category-menu>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm">Lọc</button>
+                        <a asp-page="./Index" class="btn btn-outline-secondary w-100">Xóa lọc</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @if (Model.NewsArticles != null && Model.NewsArticles.Any())
+        {
+            @foreach (var news in Model.NewsArticles)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden transition-all hover-lift">
+                        <div class="card-body d-flex flex-column p-4">
+
+                            @* 1. Gắn link vào Tiêu đề để người dùng click nhanh *@
+                            <a asp-page="./Details" asp-route-id="@news.NewsArticleId" class="text-decoration-none">
+                                <h5 class="card-title fw-bold text-dark mb-3">@news.NewsTitle</h5>
+                            </a>
+
+                            <p class="card-text text-secondary flex-grow-1 line-clamp-3">@news.Headline</p>
+
+                            <hr class="my-3 opacity-50">
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                @* 2. Nút "Đọc tiếp" hiện tại của bạn *@
+                                <a asp-page="./Details" asp-route-id="@news.NewsArticleId" class="btn btn-link p-0 text-decoration-none fw-bold">
+                                    Đọc tiếp <i class="bi bi-arrow-right"></i>
+                                </a>
+
+                                @if (Model.CurrentAccount?.AccountRole == 1)
+                                {
+                                    <div class="btn-group shadow-sm">
+                                        <button type="button" class="btn btn-sm btn-outline-warning"
+                                                onclick="openEditModal('@news.NewsArticleId')">
+                                            <i class="bi bi-pencil"></i> Sửa
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="openDeleteModal('@news.NewsArticleId')">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-newspaper display-1 text-muted opacity-25"></i>
+                <p class="mt-3 text-muted">Không tìm thấy bài viết nào phù hợp.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="editNewsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content" id="editModalContentWrapper"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteNewsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="deleteModalContentWrapper">
+            <!-- HTML từ file Delete.cshtml sẽ được đổ vào đây -->
+        </div>
+    </div>
+</div>
+
+
+
+
+@* CSS để Menu đa cấp hoạt động *@
+<style>
+    /* Hiển thị sub-menu khi hover vào item có con */
+    .dropdown-submenu {
+        position: relative;
+    }
+
+        .dropdown-submenu > .dropdown-menu {
+            top: 0;
+            left: 100%;
+            margin-top: -6px;
+            margin-left: -1px;
+            display: none; /* Ẩn mặc định */
+        }
+
+        .dropdown-submenu:hover > .dropdown-menu {
+            display: block; /* Hiện khi hover */
+        }
+
+    /* Hiệu ứng cho card tin tức */
+    .hover-lift {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+    /* Giới hạn text 3 dòng */
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            const hiddenInput = document.getElementById('selectedCategoryId');
+            const filterForm = document.getElementById('filterForm');
+
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function (e) {
+                    // Nếu là danh mục cha có mũi tên (để mở menu con) thì không submit
+                    if (this.classList.contains('dropdown-toggle')) return;
+
+                    e.preventDefault();
+
+                    // 1. Lấy ID từ thuộc tính data-id mà TagHelper đã tạo
+                    const id = this.getAttribute('data-id');
+
+                    // 2. Gán giá trị vào input ẩn
+                    hiddenInput.value = id;
+
+                    // 3. TỰ ĐỘNG SUBMIT FORM ĐỂ LỌC
+                    filterForm.submit();
+                });
+            });
+        });
+        // Khởi tạo kết nối
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/newsHub")
+            .build();
+
+        // Lắng nghe sự kiện từ Server
+        connection.on("ReceiveNewsUpdate", function () {
+            // Cách đơn giản nhất: Hiển thị thông báo và yêu cầu reload
+            // Hoặc bạn có thể dùng AJAX để load lại danh sách mà không load lại cả trang
+            alert("Có tin tức mới vừa được đăng! Trang sẽ tự động cập nhật.");
+            location.reload();
+        });
+
+        // Bắt đầu kết nối
+        connection.start().catch(function (err) {
+            return console.error(err.toString());
+        });
+    </script>
+
+    <script>
+                function openEditModal(articleId) {
+            // Gọi đến đường dẫn Edit và truyền theo ID bài viết
+            fetch(`/News/Edit?id=${articleId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Không thể tải dữ liệu bài viết');
+                    return response.text();
+                })
+                .then(htmlData => {
+                    // Nhét toàn bộ HTML lấy được vào khung chứa
+                    document.getElementById('editModalContentWrapper').innerHTML = htmlData;
+
+                    // TỐI ƯU: Kiểm tra xem Modal đã được khởi tạo trước đó chưa để tránh lỗi rác bộ nhớ (Memory Leak)
+                    var modalElement = document.getElementById('editNewsModal');
+                    var editModal = bootstrap.Modal.getInstance(modalElement);
+
+                    if (!editModal) {
+                        editModal = new bootstrap.Modal(modalElement);
+                    }
+
+                    // Kích hoạt hiển thị Modal lên
+                    editModal.show();
+                })
+                .catch(err => console.error('Lỗi khi tải form chỉnh sửa:', err));
+        }
+
+                function openDeleteModal(articleId) {
+            fetch(`/News/Delete?id=${articleId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Không thể tải dữ liệu xóa');
+                    return response.text();
+                })
+                .then(htmlData => {
+                    // Đổ HTML vào khung chứa
+                    document.getElementById('deleteModalContentWrapper').innerHTML = htmlData;
+
+                    // Khởi tạo Bootstrap modal
+                    var modalElement = document.getElementById('deleteNewsModal');
+                    var deleteModal = bootstrap.Modal.getInstance(modalElement);
+
+                    if (!deleteModal) {
+                        deleteModal = new bootstrap.Modal(modalElement);
+                    }
+
+                    // Hiển thị lên
+                    deleteModal.show();
+                })
+                .catch(err => console.error('Lỗi khi tải form xóa:', err));
+        }
+    </script>
+}

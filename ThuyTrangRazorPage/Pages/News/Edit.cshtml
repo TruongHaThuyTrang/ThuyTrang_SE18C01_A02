@@ -1,0 +1,124 @@
+﻿@page
+@model ThuyTrangRazorPage.Pages.News.EditModel
+
+@{
+    Layout = null; // Tắt layout để không bị load dư header/footer vào Pop-up
+}
+<!-- Bổ sung thêm các link này vào đầu file Edit để cứu giao diện khi tải độc lập -->
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+
+<style>
+    /* Ép các danh mục con phải ẩn đi, chỉ hiện khi hover đúng chuẩn menu đa cấp */
+    .dropdown-submenu {
+        position: relative;
+    }
+
+        .dropdown-submenu .dropdown-menu {
+            top: 0;
+            left: 100%;
+            margin-top: -1px;
+            display: none;
+        }
+
+        .dropdown-submenu:hover > .dropdown-menu {
+            display: block;
+        }
+
+    .dropdown-item.dropdown-toggle::after {
+        content: " »";
+        float: right;
+        border: none;
+    }
+</style>
+
+<div class="modal-header bg-warning text-dark p-3">
+    <h5 class="modal-title mb-0"><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa bài viết</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+
+<div class="modal-body p-4">
+    <!-- Phải chỉ định rõ action="/News/Edit" để form post đúng địa chỉ -->
+    <form method="post" asp-page="/News/Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <!-- Khóa chính của bài viết (Ẩn) -->
+        <input type="hidden" asp-for="Article.NewsArticleId" />
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="form-group mb-3">
+                    <label asp-for="Article.NewsTitle" class="form-label fw-bold">Tiêu đề tin tức</label>
+                    <input asp-for="Article.NewsTitle" class="form-control" placeholder="Nhập tiêu đề..." />
+                    <span asp-validation-for="Article.NewsTitle" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Article.Headline" class="form-label fw-bold">Tóm tắt (Headline)</label>
+                    <input asp-for="Article.Headline" class="form-control" />
+                    <span asp-validation-for="Article.Headline" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Article.NewsContent" class="form-label fw-bold">Nội dung chi tiết</label>
+                    <textarea asp-for="Article.NewsContent" class="form-control" rows="8"></textarea>
+                    <span asp-validation-for="Article.NewsContent" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="form-group mb-4">
+                    <label class="form-label fw-bold text-primary">Danh mục bài viết</label>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-dark w-100 text-start d-flex justify-content-between align-items-center"
+                                type="button" id="editCategoryDropdown" data-bs-toggle="dropdown">
+                            <!-- Hiển thị tên danh mục cũ -->
+                            <span id="editSelectedCategoryName">@ViewData["CurrentCategoryName"]</span>
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+
+                        <input type="hidden" asp-for="Article.CategoryId" id="editSelectedCategoryId" />
+
+                        <category-menu categories="@Model.Categories"></category-menu>
+                    </div>
+                    <span asp-validation-for="Article.CategoryId" class="text-danger"></span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning btn-lg shadow-sm">
+                        <i class="bi bi-save"></i> Cập nhật bài viết
+                    </button>
+                    <!-- Nút Hủy đóng Modal thay vì link href -->
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Hủy</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<!-- JS nội bộ của Pop-up -->
+<script>
+    (function () {
+        // Trỏ CSS selector cẩn thận vào bên trong modal-body để không đụng hàng với Create (nếu có)
+        const dropdownItems = document.querySelectorAll('.modal-body .dropdown-menu .dropdown-item');
+        const selectedNameSpan = document.getElementById('editSelectedCategoryName');
+        const hiddenInput = document.getElementById('editSelectedCategoryId');
+
+        dropdownItems.forEach(function (item) {
+            item.addEventListener('click', function (e) {
+                if(this.classList.contains('dropdown-toggle')) return;
+
+                e.preventDefault();
+                const id = this.getAttribute('data-id');
+                const name = this.innerText.trim();
+
+                if (id) {
+                    hiddenInput.value = id;
+                    selectedNameSpan.innerText = name;
+                }
+            });
+        });
+    })();
+</script>

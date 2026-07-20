@@ -1,0 +1,77 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Trang chủ - Tin tức";
+}
+
+<div class="container my-5">
+    <!-- Phần Tin Nổi Bật (Featured News / Hero Section) -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card bg-dark text-white border-0 shadow-lg rounded-4 overflow-hidden hover-zoom">
+                <!-- Ảnh nền minh họa (sau này bạn có thể thay bằng thuộc tính CoverImage từ Database) -->
+                <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=2070&auto=format&fit=crop" class="card-img opacity-50" alt="Tin nổi bật" style="height: 450px; object-fit: cover;">
+                
+                <div class="card-img-overlay d-flex flex-column justify-content-end p-5" style="background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0));">
+                    <span class="badge bg-danger mb-3 align-self-start fs-6 px-3 py-2 rounded-pill"><i class="bi bi-lightning-charge-fill me-1"></i> Tin nổi bật</span>
+                    <h1 class="card-title fw-bold text-white mb-3" style="max-width: 800px;">
+                        <!-- Thuộc tính stretched-link giúp người dùng bấm vào đâu trên ảnh cũng chuyển trang được -->
+                        <a href="#" class="text-white text-decoration-none stretched-link">Khám phá mô hình Machine Learning trong đánh giá và quản lý giáo dục</a>
+                    </h1>
+                    <p class="card-text lead text-light d-none d-md-block" style="max-width: 800px;">
+                        Ứng dụng các thuật toán phân cụm và học máy vào việc đánh giá sự tham gia của sinh viên đang mở ra những hướng đi mới, cung cấp dữ liệu chính xác hỗ trợ các quyết định quản lý...
+                    </p>
+                    <div class="mt-2 text-light opacity-75 small">
+                        <span><i class="bi bi-clock me-1"></i> Vừa cập nhật</span>
+                        <span class="mx-2">•</span>
+                        <span><i class="bi bi-folder2-open me-1"></i> Công nghệ & Học thuật</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phần Tin Tức Mới Nhất (Latest News Grid) -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold border-start border-4 border-primary ps-3 mb-0">Tin tức mới nhất</h3>
+        <a asp-page="/News/Index" class="btn btn-outline-primary rounded-pill px-4 text-decoration-none">
+            Xem tất cả <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+    
+
+
+
+<style>
+    /* Hiệu ứng nảy lên nhẹ và đổ bóng cho thẻ bài viết */
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 1rem 2rem rgba(0,0,0,0.12) !important;
+    }
+
+    /* Hiệu ứng zoom nhẹ ảnh khi trỏ chuột vào tin nổi bật */
+    .hover-zoom .card-img {
+        transition: transform 0.6s ease;
+    }
+    .hover-zoom:hover .card-img {
+        transform: scale(1.05);
+    }
+
+    /* Cắt chữ đẹp mắt nếu tiêu đề hoặc tóm tắt quá dài */
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
